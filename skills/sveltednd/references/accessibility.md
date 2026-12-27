@@ -5,14 +5,16 @@ Keyboard support is **opt-in** so existing apps do not gain unexpected `tabindex
 ## Enable
 
 ```svelte
-use:draggable={{
+{@attach fromAction(draggable, () => ({
 	container: index.toString(),
 	dragData: item,
 	keyboard: true
-}}
+}))}
 ```
 
-Or with attachments:
+`fromAction` comes from `svelte/attachments`. Use it when a drop changes the draggable's options, as an index `container` does. `attachDraggable` would re-attach and end the keyboard session before the drop is announced.
+
+When the options stay the same after a drop:
 
 ```svelte
 {@attach attachDraggable(() => ({
@@ -74,15 +76,15 @@ App-level recommendations:
 	{#each items as item, index (item.id)}
 		<div
 			role="listitem"
-			use:draggable={{
+			{@attach fromAction(draggable, () => ({
 				container: index.toString(),
 				dragData: item,
 				keyboard: true
-			}}
-			use:droppable={{
+			}))}
+			{@attach attachDroppable(() => ({
 				container: index.toString(),
 				callbacks: { onDrop: handleDrop }
-			}}
+			}))}
 			class="focus-visible:outline ..."
 		>
 			{item.title}

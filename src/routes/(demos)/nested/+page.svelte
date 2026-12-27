@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { droppable, draggable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { fade } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 	import '$lib/styles/dnd.css';
@@ -166,11 +166,11 @@
 			{#each groups as group (group.id)}
 				<!-- Group shell: accepts other groups for reordering -->
 				<div
-					use:droppable={{
+					{@attach attachDroppable<NestedDragPayload>(() => ({
 						container: group.id,
 						containerGroup: 'group',
 						callbacks: { onDrop: handleGroupDrop }
-					}}
+					}))}
 					animate:flip={{ duration: 200 }}
 				>
 					<div
@@ -180,12 +180,12 @@
 					>
 						<!-- Group header is the group drag handle / surface -->
 						<div
-							use:draggable={{
+							{@attach attachDraggable(() => ({
 								container: group.id,
 								containerGroup: 'group',
 								dragData: { kind: 'group', group } satisfies NestedDragPayload,
 								handle: '.group-drag-handle'
-							}}
+							}))}
 							class="border-b border-swiss-black p-6 dark:border-white/20"
 						>
 							<div class="flex items-start justify-between gap-4">
@@ -211,24 +211,24 @@
 
 						<!-- Item list body: accepts items (including empty groups) -->
 						<div
-							use:droppable={{
+							{@attach attachDroppable<NestedDragPayload>(() => ({
 								container: `list:${group.id}`,
 								containerGroup: 'item',
 								callbacks: { onDrop: handleItemDrop }
-							}}
+							}))}
 							class="min-h-16 divide-y divide-swiss-gray dark:divide-white/10"
 						>
 							{#each group.items as item (item.id)}
 								<div
-									use:droppable={{
+									{@attach attachDroppable<NestedDragPayload>(() => ({
 										container: `item:${group.id}:${item.id}`,
 										containerGroup: 'item',
 										callbacks: { onDrop: handleItemDrop }
-									}}
+									}))}
 									animate:flip={{ duration: 150 }}
 								>
 									<div
-										use:draggable={{
+										{@attach attachDraggable(() => ({
 											container: `item:${group.id}:${item.id}`,
 											containerGroup: 'item',
 											dragData: {
@@ -236,7 +236,7 @@
 												item,
 												groupId: group.id
 											} satisfies NestedDragPayload
-										}}
+										}))}
 										class="svelte-dnd-touch-feedback cursor-move bg-white p-6 transition-all hover:bg-swiss-gray dark:bg-swiss-black dark:hover:bg-white/10"
 									>
 										<div class="flex items-start justify-between">

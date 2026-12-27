@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { droppable, draggable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import '$lib/styles/dnd.css';
@@ -114,18 +114,18 @@
 					<!-- Drop Zone -->
 					<div
 						class="flex-1 overflow-y-auto border border-swiss-gray p-4 dark:border-white/10"
-						use:droppable={{
+						{@attach attachDroppable<Task>(() => ({
 							container: status,
 							callbacks: { onDrop: handleDrop }
-						}}
+						}))}
 					>
 						<div class="space-y-4">
 							{#each items as task (task.id)}
 								<div
-									use:draggable={{
+									{@attach attachDraggable(() => ({
 										container: status,
 										dragData: task
-									}}
+									}))}
 									animate:flip={{ duration: 200 }}
 									in:fade={{ duration: 150 }}
 									out:fade={{ duration: 150 }}

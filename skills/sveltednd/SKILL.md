@@ -4,8 +4,8 @@ description: >-
   Build drag and drop UIs in Svelte 5 with @thisux/sveltednd. Use when adding
   sortable lists, kanban boards, nested drop zones, drag handles, touch or mobile
   drag, {@attach} draggables, keyboard reordering, drop indicators, or conditional
-  drops in Svelte. Covers draggable/droppable actions, attachDraggable and
-  attachDroppable, dndState, callbacks, and common reorder patterns.
+  drops in Svelte. Covers attachDraggable and attachDroppable, the
+  draggable/droppable actions, dndState, callbacks, and common reorder patterns.
 license: MIT
 metadata:
   author: thisux
@@ -22,7 +22,7 @@ Lightweight drag and drop for **Svelte 5**. TypeScript-first, dual input (HTML5 
 
 - Sortable lists, kanban columns, grid rearrange, nested containers
 - Touch/mobile drag, drag handles, interactive children inside cards
-- Component-level DnD via `{@attach attachDraggable(...)}` (Svelte 5.29+)
+- DnD on elements or components via `{@attach attachDraggable(...)}` (Svelte 5.29+)
 - Opt-in keyboard grab / arrow move / drop
 
 ## When not to use
@@ -39,16 +39,16 @@ bun add @thisux/sveltednd
 npm i @thisux/sveltednd
 ```
 
-Peer dependency: `svelte` `^5.0.0`. For attachments: Svelte **5.29+**.
+Peer dependency: `svelte` `^5.0.0`. For attachments: Svelte **5.29+**. Below that, use the `draggable` / `droppable` actions.
 
 Importing the package loads base CSS (side effect). You do not need a separate CSS import in app code unless you are working inside this monorepo's demos.
 
 ```ts
 import {
-	draggable,
-	droppable,
 	attachDraggable,
 	attachDroppable,
+	draggable,
+	droppable,
 	dndState,
 	type DragDropState
 } from '@thisux/sveltednd';
@@ -78,7 +78,7 @@ Index-as-container is the simplest reorder pattern (each row is both draggable a
 
 ```svelte
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	interface Task {
 		id: string;
@@ -109,8 +109,11 @@ Index-as-container is the simplest reorder pattern (each row is both draggable a
 
 {#each tasks as task, index (task.id)}
 	<div
-		use:draggable={{ container: index.toString(), dragData: task }}
-		use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+		{@attach attachDraggable(() => ({ container: index.toString(), dragData: task }))}
+		{@attach attachDroppable<Task>(() => ({
+			container: index.toString(),
+			callbacks: { onDrop: handleDrop }
+		}))}
 	>
 		{task.title}
 	</div>
@@ -119,14 +122,15 @@ Index-as-container is the simplest reorder pattern (each row is both draggable a
 
 **Index math gotcha:** after `splice` remove, if the item was above the insert point, subtract 1 from `dropIndex`. Always key `{#each}` by stable `id`, not array index.
 
-## Actions vs attachments
+## Attachments vs actions
 
-| API                                   | Use when                                                            |
-| ------------------------------------- | ------------------------------------------------------------------- |
-| `use:draggable` / `use:droppable`     | Plain HTML elements in the current component                        |
-| `attachDraggable` / `attachDroppable` | Svelte components that **spread props onto a root element** (5.29+) |
+| API                                    | Use when                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `attachDraggable` / `attachDroppable`  | Default. HTML elements, and components that **spread props onto a root element**    |
+| `fromAction(draggable, () => ({...}))` | Options change during a drag, or `keyboard: true` with an index `container` (5.32+) |
+| `use:draggable` / `use:droppable`      | Svelte below 5.29, HTML elements only. Svelte 5.62+ warns on `use:`                 |
 
-Prefer a **getter** with attachments so options stay fresh when reactive data changes:
+Pass a **getter** to attachments so options stay fresh when reactive data changes:
 
 ```svelte
 <Card
@@ -147,6 +151,8 @@ Prefer a **getter** with attachments so options stay fresh when reactive data ch
 	<!-- cards -->
 </Column>
 ```
+
+The attachments re-attach when state read by the getter changes, so do not read `dndState` in it. See [references/attachments.md](references/attachments.md).
 
 The component root must forward props, e.g. `<div {...props}>{@render children?.()}</div>`.
 
@@ -169,11 +175,11 @@ Column id = `container`. On drop, update the item's column field from `targetCon
 ### Drag handle
 
 ```svelte
-use:draggable={{
+{@attach attachDraggable(() => ({
 	container: 'list',
 	dragData: item,
 	handle: '.drag-handle'
-}}
+}))}
 ```
 
 ### Conditional drop
@@ -183,11 +189,11 @@ In `onDragOver`, set `dndState.invalidDrop = true` to reject; check it again in 
 ### Keyboard (opt-in)
 
 ```svelte
-use:draggable={{
+{@attach fromAction(draggable, () => ({
 	container: index.toString(),
 	dragData: item,
 	keyboard: true
-}}
+}))}
 ```
 
 - **Tab** focus item → **Space/Enter** grab → **arrows** move preview → **Space/Enter** drop → **Escape** cancel
@@ -197,8 +203,16 @@ use:draggable={{
 ### Layout direction
 
 ```svelte
-use:droppable={{ container: 'gallery', direction: 'horizontal', callbacks: { onDrop } }}
-use:droppable={{ container: index.toString(), direction: 'grid', callbacks: { onDrop } }}
+{@attach attachDroppable(() => ({
+	container: 'gallery',
+	direction: 'horizontal',
+	callbacks: { onDrop }
+}))}
+{@attach attachDroppable(() => ({
+	container: index.toString(),
+	direction: 'grid',
+	callbacks: { onDrop }
+}))}
 ```
 
 ## Agent checklist
@@ -210,7 +224,7 @@ When implementing DnD for the user:
 3. Give every item a stable `id`; use it in `{#each ... (id)}` and in `findIndex`.
 4. Implement `onDrop` only; do not expect the library to reorder data.
 5. For lists, use the index-container + `dropPosition` recipe above unless columns are better.
-6. For components, use attachments + prop spreading, with getter options.
+6. Use attachments with getter options. Components must spread props onto a root element.
 7. Add `keyboard: true` when accessibility is requested.
 8. Use `handle` when cards contain buttons/inputs.
 9. Read deeper docs only as needed:

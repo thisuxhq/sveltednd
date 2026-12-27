@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
@@ -74,8 +74,8 @@
 			<div class="space-y-0 border border-swiss-black dark:border-white/20">
 				{#each items as item, index (item.id)}
 					<div
-						use:draggable={{ container: index.toString(), dragData: item }}
-						use:droppable={{
+						{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+						{@attach attachDroppable<Item>(() => ({
 							container: index.toString(),
 							callbacks: { onDrop: handleDrop },
 							attributes: {
@@ -84,7 +84,7 @@
 								dragOverClass:
 									'!outline-1 !outline-dashed !outline-swiss-mid-gray dark:!outline-white/30'
 							}
-						}}
+						}))}
 						animate:flip={{ duration: 400, easing: cubicOut }}
 						in:fade={{ duration: 300 }}
 						out:fade={{ duration: 200 }}

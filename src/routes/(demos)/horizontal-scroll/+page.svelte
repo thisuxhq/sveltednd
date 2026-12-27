@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import '$lib/styles/dnd.css';
@@ -49,12 +49,12 @@
 		<div class="flex gap-6 pb-8">
 			{#each images as image, index (image.id)}
 				<div
-					use:draggable={{ container: index.toString(), dragData: image }}
-					use:droppable={{
+					{@attach attachDraggable(() => ({ container: index.toString(), dragData: image }))}
+					{@attach attachDroppable<ImageItem>(() => ({
 						container: index.toString(),
 						direction: 'horizontal',
 						callbacks: { onDrop: handleDrop }
-					}}
+					}))}
 					class="svelte-dnd-touch-feedback relative flex-none p-4"
 					animate:flip={{ duration: 200 }}
 					in:fade={{ duration: 150 }}

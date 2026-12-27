@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import SeoHead from '$lib/components/SeoHead.svelte';
 
 	interface Item {
@@ -59,18 +59,18 @@
 			>
 				{#each items as item, index (item.id)}
 					<div
-						use:droppable={{
+						{@attach attachDroppable<Item>(() => ({
 							container: index.toString(),
 							callbacks: {
 								onDrop: handleDrop
 							}
-						}}
-						use:draggable={{
+						}))}
+						{@attach attachDraggable(() => ({
 							container: index.toString(),
 							dragData: item,
 							handle: '[data-drag-handle]',
 							interactive: ['[data-delete-btn]', '[data-select-btn]', '.interactive']
-						}}
+						}))}
 						class="flex items-center justify-between bg-white p-6 transition-colors hover:bg-swiss-gray dark:bg-swiss-black dark:hover:bg-white/10"
 					>
 						<div class="flex items-center gap-6">

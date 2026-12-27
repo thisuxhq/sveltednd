@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { draggable, droppable } from '$lib/index.js';
+	import { fromAction } from 'svelte/attachments';
+	import { attachDraggable, attachDroppable, droppable } from '$lib/index.js';
 	import { dndState } from '$lib/stores/dnd.svelte.js';
 	import type { DragDropState } from '$lib/types/index.js';
 	import SeoHead from '$lib/components/SeoHead.svelte';
@@ -22,6 +23,9 @@
 
 	let targetFruits = $state<Fruit[]>([]);
 
+	// The target zone uses `fromAction` because its options read `dndState`, which changes during
+	// a drag. `fromAction` updates the running action, while `attachDroppable` would re-attach and
+	// clear `invalidDrop` before the drop.
 	let isTargetEmpty = $derived(targetFruits.length === 0);
 	let isSourceEmpty = $derived(sourceFruits.length === 0);
 
@@ -79,7 +83,7 @@
 				</div>
 				<div
 					class="min-h-[400px] border border-swiss-gray p-6 dark:border-white/10"
-					use:droppable={{ container: 'source' }}
+					{@attach attachDroppable(() => ({ container: 'source' }))}
 				>
 					{#if isSourceEmpty}
 						<div class="flex h-full items-center justify-center">
@@ -91,7 +95,7 @@
 						<div class="space-y-2">
 							{#each sourceFruits as fruit (fruit.name)}
 								<div
-									use:draggable={{ container: 'source', dragData: fruit }}
+									{@attach attachDraggable(() => ({ container: 'source', dragData: fruit }))}
 									class="group flex items-center justify-between border p-4 transition-all hover:border-swiss-black dark:hover:border-white/50 {fruit.color ===
 									'red'
 										? 'border-swiss-red bg-swiss-red/5 dark:border-swiss-red'
@@ -122,13 +126,13 @@
 							? 'border-swiss-red bg-swiss-red/5'
 							: 'border-swiss-black bg-swiss-gray dark:border-white/20 dark:bg-white/10'
 						: 'border-swiss-gray dark:border-white/10'}"
-					use:droppable={{
+					{@attach fromAction(droppable, () => ({
 						container: 'target',
 						callbacks: dragDropCallbacks,
 						attributes: {
 							dragOverClass: dndState.invalidDrop ? 'invalid-drop' : 'valid-drop'
 						}
-					}}
+					}))}
 				>
 					{#if isTargetEmpty}
 						<div class="flex h-full items-center justify-center">

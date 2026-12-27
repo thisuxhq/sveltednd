@@ -6,12 +6,12 @@ Package: `@thisux/sveltednd` (Svelte 5 peer).
 
 ```ts
 import {
-	// Actions (use:draggable / use:droppable)
-	draggable,
-	droppable,
 	// Attachments (Svelte 5.29+ {@attach})
 	attachDraggable,
 	attachDroppable,
+	// Actions (use:draggable / use:droppable)
+	draggable,
+	droppable,
 	// Global reactive state
 	dndState,
 	resetDndState,
@@ -107,7 +107,7 @@ draggable<T>(node: HTMLElement, options: DraggableOptions<T>)
 droppable<T>(node: HTMLElement, options: DragDropOptions<T>)
 ```
 
-Svelte action contract: returns `{ update, destroy }`. Options can change via `update` when the `use:` expression updates.
+Svelte action contract: returns `{ update, destroy }`. Options can change via `update` when the `use:` expression updates. Svelte 5.62+ warns on `use:`.
 
 ## Attachments
 
@@ -116,7 +116,7 @@ attachDraggable<T>(options: DraggableOptions<T> | (() => DraggableOptions<T>))
 attachDroppable<T>(options: DragDropOptions<T> | (() => DragDropOptions<T>))
 ```
 
-Prefer getters when `dragData` or `container` is reactive. See [attachments.md](attachments.md).
+The default on elements and components. Prefer getters when `dragData` or `container` is reactive. See [attachments.md](attachments.md).
 
 ## Global state
 
