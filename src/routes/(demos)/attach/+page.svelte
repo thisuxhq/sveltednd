@@ -16,7 +16,7 @@
 		{ id: '1', title: 'use attachDraggable on a component', status: 'todo' },
 		{ id: '2', title: 'spread {...props} on the root element', status: 'doing' },
 		{ id: '3', title: 'drop with attachDroppable', status: 'done' },
-		{ id: '4', title: 'keep use: actions for plain HTML', status: 'todo' }
+		{ id: '4', title: 'pass options as a getter', status: 'todo' }
 	]);
 
 	const columns = [

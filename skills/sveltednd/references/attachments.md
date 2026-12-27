@@ -4,11 +4,10 @@ Svelte **5.29+** attachments apply behavior to elements or to components that sp
 
 ## When to use
 
-| Situation                                                        | API                                         |
-| ---------------------------------------------------------------- | ------------------------------------------- |
-| HTML element or **child component** (`<Card>`, `<Column>`)       | `attachDraggable` / `attachDroppable`       |
-| Options change during a drag, or index `container` with keyboard | `fromAction` with `draggable` / `droppable` |
-| Svelte below 5.29                                                | `use:draggable` / `use:droppable`           |
+| Situation                                                  | API                                   |
+| ---------------------------------------------------------- | ------------------------------------- |
+| HTML element or **child component** (`<Card>`, `<Column>`) | `attachDraggable` / `attachDroppable` |
+| Svelte below 5.29                                          | `use:draggable` / `use:droppable`     |
 
 ## Factories
 
@@ -19,7 +18,7 @@ attachDraggable<T>(options: DraggableOptions<T> | (() => DraggableOptions<T>))
 attachDroppable<T>(options: DragDropOptions<T> | (() => DragDropOptions<T>))
 ```
 
-Same option shapes as the actions. Prefer a **getter** so each attach evaluation reads current `$state`:
+Same option shapes as the actions. Prefer a **getter** so the options follow current `$state`:
 
 ```svelte
 <Card
@@ -37,26 +36,22 @@ Static objects work for constant options, but getters avoid stale `dragData` / `
 
 ## Options that change during a drag
 
-`attachDraggable` and `attachDroppable` re-attach when state read by the getter changes. That is
-fine for list updates after a drop, but not while a drag is running. Use `fromAction` from
-`svelte/attachments` (Svelte 5.32+) with the raw action, which updates in place, when:
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
 
-- the options read `dndState` or anything else that changes during a drag
-- the draggable has `keyboard: true` and its options change on drop, such as an index `container`
+Up to version 0.8.0, a getter re-attached too.
 
 ```svelte
-<script lang="ts">
-	import { fromAction } from 'svelte/attachments';
-	import { dndState, droppable } from '@thisux/sveltednd';
-</script>
-
 <!-- The type param is needed when callbacks take a typed DragDropState -->
 <div
-	{@attach fromAction(droppable<Item>, () => ({
-		container: 'target',
-		callbacks,
-		attributes: { dragOverClass: dndState.invalidDrop ? 'invalid' : 'valid' }
-	}))}
+	{@attach attachDroppable <
+		Item >
+		(() => ({
+			container: 'target',
+			callbacks,
+			attributes: { dragOverClass: dndState.invalidDrop ? 'invalid' : 'valid' }
+		}))}
 ></div>
 ```
 

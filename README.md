@@ -460,8 +460,7 @@ behavior are unchanged when the option is omitted.
 
 ```svelte
 <script lang="ts">
-	import { fromAction } from 'svelte/attachments';
-	import { attachDroppable, draggable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	let items = $state(['Alpha', 'Beta', 'Gamma']);
 
@@ -479,7 +478,7 @@ behavior are unchanged when the option is omitted.
 
 {#each items as item, index (item)}
 	<div
-		{@attach fromAction(draggable, () => ({
+		{@attach attachDraggable(() => ({
 			container: index.toString(),
 			dragData: item,
 			keyboard: true
@@ -496,8 +495,6 @@ behavior are unchanged when the option is omitted.
 
 Notes:
 
-- The draggable uses `fromAction` because a drop changes its index. See
-  [Options that change during a drag](#options-that-change-during-a-drag).
 - Keyboard uses the **same** `onDrop` contract as pointer/HTML5 — your data model stays in the app.
 - An assertive live region announces grab / move / drop / cancel for screen readers.
 - Interactive children (inputs, buttons, …) still receive Space/Enter normally.
@@ -574,21 +571,18 @@ Live demo: [Attachments](https://sveltednd.thisux.com/attach) ·
 
 ### Options that change during a drag
 
-`attachDraggable` and `attachDroppable` re-attach when state read by the getter changes. That is
-fine for list updates after a drop, but not while a drag is running. Use `fromAction` from
-`svelte/attachments` (Svelte 5.32+) with the raw action, which updates in place, when:
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
 
-- the options read `dndState` or anything else that changes during a drag
-- the draggable has `keyboard: true` and its options change on drop, such as an index `container`
-
-Always pass a **function** as the second argument:
+Up to version 0.8.0, a getter re-attached too.
 
 ```svelte
-<!-- Correct -->
-<div {@attach fromAction(draggable, () => ({ container: 'list', dragData: item }))}></div>
+<!-- Updates in place -->
+<div {@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}></div>
 
-<!-- Incorrect — second arg must be a getter, not the options object -->
-<div {@attach fromAction(draggable, { container: 'list', dragData: item })}></div>
+<!-- Re-attaches when `index` or `item` changes -->
+<div {@attach attachDraggable({ container: index.toString(), dragData: item })}></div>
 ```
 
 ### Svelte below 5.29: use actions

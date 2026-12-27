@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { fromAction } from 'svelte/attachments';
-	import { attachDroppable, draggable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import '$lib/styles/dnd.css';
@@ -35,8 +34,6 @@
 		}
 	]);
 
-	// Rows use `fromAction` for the draggable: a drop changes their index, and `attachDraggable` would
-	// re-attach and end the keyboard session before the drop is announced.
 	function handleDrop(state: DragDropState<Item>) {
 		const { draggedItem, targetContainer, dropPosition } = state;
 		const dragIndex = items.findIndex((item) => item.id === draggedItem.id);
@@ -89,7 +86,7 @@
 				{#each items as item, index (item.id)}
 					<div
 						role="listitem"
-						{@attach fromAction(draggable, () => ({
+						{@attach attachDraggable(() => ({
 							container: index.toString(),
 							dragData: item,
 							keyboard: true

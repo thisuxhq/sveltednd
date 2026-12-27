@@ -140,7 +140,7 @@ const callbacks = {
 };
 ```
 
-Style invalid targets with your own class bound to `dndState.invalidDrop` while dragging over the zone. Do not read `dndState` inside the `attachDroppable` getter: it re-attaches and clears `invalidDrop`. If an option has to depend on it, use `fromAction(droppable, () => ({ ... }))`.
+Style invalid targets with your own class bound to `dndState.invalidDrop` while dragging over the zone. Options can depend on it too, as long as you pass them to `attachDroppable` as a getter.
 
 ## 6. Horizontal list
 

@@ -33,7 +33,7 @@ From `@thisux/sveltednd`:
 
 - `attachDraggable` — Attachment factory for `{@attach}` (Svelte 5.29+). Makes an element or component draggable.
 - `attachDroppable` — Attachment factory for `{@attach}` (Svelte 5.29+). Makes an element or component a drop target.
-- `draggable` / `droppable` — The same as Svelte actions, for Svelte below 5.29 and for `fromAction`. Svelte 5.62+ shows a compiler warning on `use:`.
+- `draggable` / `droppable` — The same as Svelte actions, for Svelte below 5.29. Svelte 5.62+ shows a compiler warning on `use:`.
 - `dndState` — Global reactive state object. Tracks the active drag operation in real time.
 - `resetDndState` — Force-clear global drag state.
 
@@ -67,7 +67,7 @@ All options from `DragDropOptions<T>` plus:
 
 ```svelte
 <div
-  {@attach fromAction(draggable, () => ({
+  {@attach attachDraggable(() => ({
     container: index.toString(),
     dragData: item,
     keyboard: true
@@ -82,7 +82,6 @@ All options from `DragDropOptions<T>` plus:
 ```
 
 Keys: Tab focus → Space/Enter pick up → arrows move preview → Space/Enter drop → Escape cancel.
-`fromAction` comes from `svelte/attachments` (Svelte 5.32+). It is used here because a drop changes the row's index.
 Uses the same `onDrop` contract as pointer/HTML5. Assertive live region announces status.
 
 ### Handle Example
@@ -432,15 +431,11 @@ The receiving component must spread props onto a root element:
 
 Prefer a getter `() => options` so reactive state is read fresh.
 
-`attachDraggable` and `attachDroppable` re-attach when state read by the getter changes. That is
-fine for list updates after a drop, but not while a drag is running. Use `fromAction` from
-`svelte/attachments` (Svelte 5.32+) with the raw action, which updates in place, when:
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
 
-- the options read `dndState` or anything else that changes during a drag
-- the draggable has `keyboard: true` and its options change on drop, such as an index `container`
-
-The second argument of `fromAction` must be a getter:
-`fromAction(draggable, () => options)` — not the raw options object.
+Up to version 0.8.0, a getter re-attached too.
 
 Requires Svelte 5.29+. On older versions, wrap the component in a `<div>` with `use:`.
 

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { fromAction } from 'svelte/attachments';
-	import { attachDraggable, attachDroppable, droppable } from '$lib/index.js';
+	import { attachDraggable, attachDroppable } from '$lib/index.js';
 	import { dndState } from '$lib/stores/dnd.svelte.js';
 	import type { DragDropState } from '$lib/types/index.js';
 	import SeoHead from '$lib/components/SeoHead.svelte';
@@ -23,9 +22,6 @@
 
 	let targetFruits = $state<Fruit[]>([]);
 
-	// The target zone uses `fromAction` because its options read `dndState`, which changes during
-	// a drag. `fromAction` updates the running action, while `attachDroppable` would re-attach and
-	// clear `invalidDrop` before the drop.
 	let isTargetEmpty = $derived(targetFruits.length === 0);
 	let isSourceEmpty = $derived(sourceFruits.length === 0);
 
@@ -126,7 +122,7 @@
 							? 'border-swiss-red bg-swiss-red/5'
 							: 'border-swiss-black bg-swiss-gray dark:border-white/20 dark:bg-white/10'
 						: 'border-swiss-gray dark:border-white/10'}"
-					{@attach fromAction(droppable<Fruit>, () => ({
+					{@attach attachDroppable<Fruit>(() => ({
 						container: 'target',
 						callbacks: dragDropCallbacks,
 						attributes: {

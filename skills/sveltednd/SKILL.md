@@ -124,11 +124,10 @@ Index-as-container is the simplest reorder pattern (each row is both draggable a
 
 ## Attachments vs actions
 
-| API                                    | Use when                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------- |
-| `attachDraggable` / `attachDroppable`  | Default. HTML elements, and components that **spread props onto a root element**    |
-| `fromAction(draggable, () => ({...}))` | Options change during a drag, or `keyboard: true` with an index `container` (5.32+) |
-| `use:draggable` / `use:droppable`      | Svelte below 5.29, HTML elements only. Svelte 5.62+ warns on `use:`                 |
+| API                                   | Use when                                                                         |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `attachDraggable` / `attachDroppable` | Default. HTML elements, and components that **spread props onto a root element** |
+| `use:draggable` / `use:droppable`     | Svelte below 5.29, HTML elements only. Svelte 5.62+ warns on `use:`              |
 
 Pass a **getter** to attachments so options stay fresh when reactive data changes:
 
@@ -152,7 +151,7 @@ Pass a **getter** to attachments so options stay fresh when reactive data change
 </Column>
 ```
 
-The attachments re-attach when state read by the getter changes, so do not read `dndState` in it. See [references/attachments.md](references/attachments.md).
+Use a getter: it updates in place when state changes, also during a drag (versions after 0.8.0). A plain object that reads state re-attaches. See [references/attachments.md](references/attachments.md).
 
 The component root must forward props, e.g. `<div {...props}>{@render children?.()}</div>`.
 
@@ -189,7 +188,7 @@ In `onDragOver`, set `dndState.invalidDrop = true` to reject; check it again in 
 ### Keyboard (opt-in)
 
 ```svelte
-{@attach fromAction(draggable, () => ({
+{@attach attachDraggable(() => ({
 	container: index.toString(),
 	dragData: item,
 	keyboard: true
