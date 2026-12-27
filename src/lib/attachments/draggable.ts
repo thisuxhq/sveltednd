@@ -8,16 +8,16 @@
  */
 
 import type { Attachment } from 'svelte/attachments';
+import { attachAction } from './attach-action.svelte.js';
 import { draggable as draggableAction } from '$lib/actions/draggable.js';
 import type { DraggableOptions } from '$lib/types/index.js';
 
 /**
  * Creates a draggable [attachment](https://svelte.dev/docs/svelte/@attach).
  *
- * Pass options directly, or a **getter** so each attach evaluation reads fresh
- * options (recommended when `dragData` / callbacks change). Svelte re-runs the
- * `{@attach ...}` expression when reactive dependencies change, which remounts
- * the attachment with the latest options.
+ * Pass a **getter** when options depend on reactive state. Changes then update the
+ * running action, so they are safe during a drag. State read in a plain options
+ * object makes Svelte re-run the `{@attach ...}` expression, which re-attaches.
  *
  * @typeParam T - Payload type for `dragData`
  *
@@ -48,13 +48,5 @@ import type { DraggableOptions } from '$lib/types/index.js';
 export function attachDraggable<T = unknown>(
 	options: DraggableOptions<T> | (() => DraggableOptions<T>)
 ): Attachment<HTMLElement> {
-	const getOptions: () => DraggableOptions<T> =
-		typeof options === 'function' ? (options as () => DraggableOptions<T>) : () => options;
-
-	return (element) => {
-		const action = draggableAction(element, getOptions());
-		return () => {
-			action.destroy?.();
-		};
-	};
+	return attachAction<DraggableOptions<T>>(draggableAction, options);
 }
