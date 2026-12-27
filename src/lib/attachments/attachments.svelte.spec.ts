@@ -50,6 +50,7 @@ describe('attachments update in place', () => {
 			await attach(attachDraggable(() => ({ container, dragData: 'item' })));
 
 			press();
+			await settle();
 			container = '1';
 			await settle();
 
@@ -78,6 +79,7 @@ describe('attachments update in place', () => {
 
 			press();
 			expect(node.className).toBe('first one');
+			await settle();
 
 			draggingClass = 'second';
 			await settle();
@@ -150,21 +152,21 @@ describe('attachments update in place', () => {
 			await settle();
 
 			const zone = document.getElementById('zone')!;
-			const fire = (el: Element, type: string) =>
+			const fire = async (el: Element, type: string) => {
 				el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true }));
+				await settle();
+			};
 
-			fire(document.getElementById('fruit')!, 'dragstart');
-			fire(zone, 'dragenter');
-			fire(zone, 'dragover');
-			await settle();
+			await fire(document.getElementById('fruit')!, 'dragstart');
+			await fire(zone, 'dragenter');
+			await fire(zone, 'dragover');
 
 			expect(dndState.invalidDrop).toBe(true);
 			expect(dndState.targetContainer).toBe('target');
 			expect(zone.classList.contains('invalid')).toBe(true);
 			expect(zone.classList.contains('valid')).toBe(false);
 
-			fire(zone, 'drop');
-			await settle();
+			await fire(zone, 'drop');
 			expect(onAccept).not.toHaveBeenCalled();
 		});
 	});
@@ -176,13 +178,14 @@ describe('attachments update in place', () => {
 		await settle();
 
 		const rows = () => [...document.querySelectorAll('.row')].map((el) => el.textContent?.trim());
-		const key = (el: EventTarget, name: string) =>
+		const key = async (el: EventTarget, name: string) => {
 			el.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+			await settle();
+		};
 
-		key(document.querySelector('.row')!, ' ');
-		key(document, 'ArrowDown');
-		key(document, ' ');
-		await settle();
+		await key(document.querySelector('.row')!, ' ');
+		await key(document, 'ArrowDown');
+		await key(document, ' ');
 
 		expect(rows()).toEqual(['Beta', 'Alpha', 'Gamma']);
 		expect(onDragEnd).toHaveBeenCalledTimes(1);
