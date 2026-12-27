@@ -4,10 +4,10 @@ Svelte **5.29+** attachments apply behavior to elements or to components that sp
 
 ## When to use
 
-| Situation                                              | API                                   |
-| ------------------------------------------------------ | ------------------------------------- |
-| Markup is a plain `<div>` / `<li>` in this file        | `use:draggable` / `use:droppable`     |
-| Target is a **child component** (`<Card>`, `<Column>`) | `attachDraggable` / `attachDroppable` |
+| Situation                                                  | API                                   |
+| ---------------------------------------------------------- | ------------------------------------- |
+| HTML element or **child component** (`<Card>`, `<Column>`) | `attachDraggable` / `attachDroppable` |
+| Svelte below 5.29                                          | `use:draggable` / `use:droppable`     |
 
 ## Factories
 
@@ -18,7 +18,7 @@ attachDraggable<T>(options: DraggableOptions<T> | (() => DraggableOptions<T>))
 attachDroppable<T>(options: DragDropOptions<T> | (() => DragDropOptions<T>))
 ```
 
-Same option shapes as the actions. Prefer a **getter** so each attach evaluation reads current `$state`:
+Same option shapes as the actions. Prefer a **getter** so the options follow current `$state`:
 
 ```svelte
 <Card
@@ -33,6 +33,27 @@ Same option shapes as the actions. Prefer a **getter** so each attach evaluation
 ```
 
 Static objects work for constant options, but getters avoid stale `dragData` / `container` after list updates.
+
+## Options that change during a drag
+
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
+
+Up to version 0.8.0, a getter re-attached too.
+
+```svelte
+<!-- The type param is needed when callbacks take a typed DragDropState -->
+<div
+	{@attach attachDroppable <
+		Item >
+		(() => ({
+			container: 'target',
+			callbacks,
+			attributes: { dragOverClass: dndState.invalidDrop ? 'invalid' : 'valid' }
+		}))}
+></div>
+```
 
 ## Component contract
 
@@ -109,7 +130,7 @@ Without `{...props}`, the attachment never reaches the DOM and drag will not wor
 
 ## Mixing actions and attachments
 
-Allowed in one tree: columns as attachments, inner native elements as actions (or the reverse). Pick based on whether the node is a component boundary.
+Allowed in one tree, for example while moving an app over one component at a time.
 
 ## Gotchas
 

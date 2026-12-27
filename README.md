@@ -19,7 +19,7 @@ A lightweight, flexible drag and drop library for Svelte 5 applications. Built w
 - **Smart Interaction** — Automatically protects interactive elements (inputs, buttons, etc.)
 - **Drop Indicators** — Visual feedback showing exactly where items will drop
 - **Nested Support** — Works with nested containers and complex hierarchies (`containerGroup` keeps indicators on matching levels)
-- **Attachments** — First-class `{@attach}` factories for components (Svelte 5.29+)
+- **Attachments** — First-class `{@attach}` factories for elements and components (Svelte 5.29+)
 - **Keyboard** — Opt-in Space/arrows/Escape reordering with screen-reader announcements
 - **Lightweight** — Minimal footprint with zero external dependencies
 
@@ -49,9 +49,12 @@ Skill source: [`skills/sveltednd/`](skills/sveltednd/). Directory: [skills.sh/th
 
 ## Quick Start
 
+The examples use attachments, which need **Svelte 5.29+**. On older Svelte 5 versions, use the
+[actions](#svelte-below-529-use-actions) instead.
+
 ```svelte
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	let items = $state(['Item 1', 'Item 2', 'Item 3']);
 
@@ -73,8 +76,11 @@ Skill source: [`skills/sveltednd/`](skills/sveltednd/). Directory: [skills.sh/th
 
 {#each items as item, index (item)}
 	<div
-		use:draggable={{ container: index.toString(), dragData: item }}
-		use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+		{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+		{@attach attachDroppable<string>(() => ({
+			container: index.toString(),
+			callbacks: { onDrop: handleDrop }
+		}))}
 	>
 		{item}
 	</div>
@@ -83,22 +89,22 @@ Skill source: [`skills/sveltednd/`](skills/sveltednd/). Directory: [skills.sh/th
 
 ## Core Concepts
 
-### 1. Draggable Items (`use:draggable`)
+### 1. Draggable Items (`attachDraggable`)
 
-Make any element draggable with the `draggable` action:
+Make any element or component draggable with `attachDraggable`:
 
 ```svelte
-<div use:draggable={{ container: 'my-list', dragData: item }}>
+<div {@attach attachDraggable(() => ({ container: 'my-list', dragData: item }))}>
 	{item.name}
 </div>
 ```
 
-### 2. Droppable Containers (`use:droppable`)
+### 2. Droppable Containers (`attachDroppable`)
 
-Create drop zones with the `droppable` action:
+Create drop zones with `attachDroppable`:
 
 ```svelte
-<div use:droppable={{ container: 'my-list', callbacks: { onDrop: handleDrop } }}>
+<div {@attach attachDroppable(() => ({ container: 'my-list', callbacks: { onDrop: handleDrop } }))}>
 	<!-- Draggable items go here -->
 </div>
 ```
@@ -174,7 +180,7 @@ interface DragDropCallbacks<T = unknown> {
 
 ```svelte
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	interface Task {
 		id: string;
@@ -204,8 +210,11 @@ interface DragDropCallbacks<T = unknown> {
 <div class="task-list">
 	{#each tasks as task, index (task.id)}
 		<div
-			use:draggable={{ container: index.toString(), dragData: task }}
-			use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+			{@attach attachDraggable(() => ({ container: index.toString(), dragData: task }))}
+			{@attach attachDroppable<Task>(() => ({
+				container: index.toString(),
+				callbacks: { onDrop: handleDrop }
+			}))}
 			class="task-item"
 		>
 			{task.title}
@@ -218,7 +227,7 @@ interface DragDropCallbacks<T = unknown> {
 
 ```svelte
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	interface Card {
 		id: string;
@@ -246,10 +255,16 @@ interface DragDropCallbacks<T = unknown> {
 
 <div class="board">
 	{#each columns as column}
-		<div use:droppable={{ container: column, callbacks: { onDrop: handleDrop } }} class="column">
+		<div
+			{@attach attachDroppable<Card>(() => ({
+				container: column,
+				callbacks: { onDrop: handleDrop }
+			}))}
+			class="column"
+		>
 			<h3>{column}</h3>
 			{#each cards.filter((c) => c.status === column) as card (card.id)}
-				<div use:draggable={{ container: column, dragData: card }} class="card">
+				<div {@attach attachDraggable(() => ({ container: column, dragData: card }))} class="card">
 					{card.title}
 				</div>
 			{/each}
@@ -264,11 +279,11 @@ Use the `handle` option to restrict dragging to a specific element:
 
 ```svelte
 <div
-	use:draggable={{
+	{@attach attachDraggable(() => ({
 		container: 'items',
 		dragData: item,
 		handle: '.drag-handle' // Only the grip icon starts dragging
-	}}
+	}))}
 >
 	<span class="drag-handle">⋮⋮</span>
 	<span>{item.name}</span>
@@ -282,16 +297,16 @@ Override default styling with custom classes:
 
 ```svelte
 <div
-	use:draggable={{
+	{@attach attachDraggable(() => ({
 		container: 'list',
 		dragData: item,
 		attributes: { draggingClass: 'my-dragging opacity-50' }
-	}}
-	use:droppable={{
+	}))}
+	{@attach attachDroppable(() => ({
 		container: 'list',
 		callbacks: { onDrop: handleDrop },
 		attributes: { dragOverClass: 'my-dropzone bg-blue-100' }
-	}}
+	}))}
 >
 	{item}
 </div>
@@ -305,12 +320,12 @@ For grid layouts, the library uses nearest-edge detection:
 <div class="grid grid-cols-3 gap-4">
 	{#each items as item, index (item.id)}
 		<div
-			use:draggable={{ container: index.toString(), dragData: item }}
-			use:droppable={{
+			{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+			{@attach attachDroppable(() => ({
 				container: index.toString(),
 				direction: 'grid',
 				callbacks: { onDrop: handleDrop }
-			}}
+			}))}
 		>
 			{item.name}
 		</div>
@@ -324,12 +339,12 @@ For grid layouts, the library uses nearest-edge detection:
 <div class="flex gap-4">
 	{#each items as item, index (item.id)}
 		<div
-			use:draggable={{ container: index.toString(), dragData: item }}
-			use:droppable={{
+			{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+			{@attach attachDroppable(() => ({
 				container: index.toString(),
 				direction: 'horizontal',
 				callbacks: { onDrop: handleDrop }
-			}}
+			}))}
 		>
 			{item}
 		</div>
@@ -355,13 +370,13 @@ Control which items can be dropped where:
 </script>
 
 <div
-	use:droppable={{
+	{@attach attachDroppable<Item>(() => ({
 		container: 'filtered',
 		callbacks: {
 			onDragOver: handleDragOver,
 			onDrop: handleDrop
 		}
-	}}
+	}))}
 >
 	<!-- Items -->
 </div>
@@ -373,7 +388,7 @@ Drop callbacks support async operations:
 
 ```svelte
 <div
-	use:droppable={{
+	{@attach attachDroppable(() => ({
 		container: 'list',
 		callbacks: {
 			onDrop: async (state) => {
@@ -381,7 +396,7 @@ Drop callbacks support async operations:
 				await refreshData();
 			}
 		}
-	}}
+	}))}
 >
 	<!-- Items -->
 </div>
@@ -445,7 +460,7 @@ behavior are unchanged when the option is omitted.
 
 ```svelte
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+	import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
 	let items = $state(['Alpha', 'Beta', 'Gamma']);
 
@@ -463,15 +478,15 @@ behavior are unchanged when the option is omitted.
 
 {#each items as item, index (item)}
 	<div
-		use:draggable={{
+		{@attach attachDraggable(() => ({
 			container: index.toString(),
 			dragData: item,
 			keyboard: true
-		}}
-		use:droppable={{
+		}))}
+		{@attach attachDroppable<string>(() => ({
 			container: index.toString(),
 			callbacks: { onDrop: handleDrop }
-		}}
+		}))}
 	>
 		{item}
 	</div>
@@ -488,18 +503,19 @@ Notes:
 Live demo: [Keyboard](https://sveltednd.thisux.com/keyboard) ·
 [source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/keyboard/+page.svelte)
 
-## Using with Components — `{@attach}` (Svelte 5.29+)
+## Attachments and actions
 
-Svelte actions (`use:draggable`, `use:droppable`) only work on **native HTML elements**. For
-**components**, use the first-class attachment factories:
+The library ships both. Attachments are the default, and Svelte 5.62+ shows a compiler warning on
+`use:` directives.
 
-| API                                   | Use on                     | Syntax                           |
-| ------------------------------------- | -------------------------- | -------------------------------- |
-| `draggable` / `droppable`             | HTML elements              | `use:draggable={...}`            |
-| `attachDraggable` / `attachDroppable` | Elements **or** components | `{@attach attachDraggable(...)}` |
+| API                                   | Use on                     | Syntax                           | Svelte |
+| ------------------------------------- | -------------------------- | -------------------------------- | ------ |
+| `attachDraggable` / `attachDroppable` | Elements **or** components | `{@attach attachDraggable(...)}` | 5.29+  |
+| `draggable` / `droppable`             | HTML elements              | `use:draggable={...}`            | 5.0+   |
 
-Pass a **getter** (`() => options`) when options depend on reactive state — that keeps
-generics intact and updates the underlying action without remounting.
+Pass a **getter** (`() => options`) so options are read fresh when reactive state changes.
+
+### On components
 
 ```svelte
 <script lang="ts">
@@ -550,22 +566,43 @@ Your component must forward props (and thus attachments) to a real DOM node:
 </div>
 ```
 
-You can still use `fromAction` from `svelte/attachments` with the raw actions if you prefer,
-but always pass a **function** as the second argument:
-
-```svelte
-<!-- Correct -->
-<div {@attach fromAction(draggable, () => ({ container: 'list', dragData: item }))}></div>
-
-<!-- Incorrect — second arg must be a getter, not the options object -->
-<div {@attach fromAction(draggable, { container: 'list', dragData: item })}></div>
-```
-
-> **Note:** Attachments require **Svelte 5.29+** (`fromAction` is available in current 5.x).
-> On older versions, wrap the component in a `<div>` and use `use:draggable` / `use:droppable`.
-
 Live demo: [Attachments](https://sveltednd.thisux.com/attach) ·
 [source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/attach/+page.svelte)
+
+### Options that change during a drag
+
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
+
+Up to version 0.8.0, a getter re-attached too.
+
+```svelte
+<!-- Updates in place -->
+<div {@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}></div>
+
+<!-- Re-attaches when `index` or `item` changes -->
+<div {@attach attachDraggable({ container: index.toString(), dragData: item })}></div>
+```
+
+### Svelte below 5.29: use actions
+
+The `draggable` and `droppable` actions take the same options and stay exported:
+
+```svelte
+<script lang="ts">
+	import { draggable, droppable } from '@thisux/sveltednd';
+</script>
+
+<div
+	use:draggable={{ container: index.toString(), dragData: item }}
+	use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+>
+	{item}
+</div>
+```
+
+Actions only work on native HTML elements. To drag a component, wrap it in a `<div>`.
 
 ## Browser Support
 
@@ -577,7 +614,7 @@ Live demo: [Attachments](https://sveltednd.thisux.com/attach) ·
 
 ## Requirements
 
-- Svelte 5.0 or higher
+- Svelte 5.29 or higher for attachments, 5.0 or higher for actions
 - TypeScript 5.0 or higher (optional but recommended)
 
 ## Contributing

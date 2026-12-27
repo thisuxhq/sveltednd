@@ -5,18 +5,8 @@ Keyboard support is **opt-in** so existing apps do not gain unexpected `tabindex
 ## Enable
 
 ```svelte
-use:draggable={{
-	container: index.toString(),
-	dragData: item,
-	keyboard: true
-}}
-```
-
-Or with attachments:
-
-```svelte
 {@attach attachDraggable(() => ({
-	container: columnId,
+	container: index.toString(),
 	dragData: item,
 	keyboard: true
 }))}
@@ -74,15 +64,15 @@ App-level recommendations:
 	{#each items as item, index (item.id)}
 		<div
 			role="listitem"
-			use:draggable={{
+			{@attach attachDraggable(() => ({
 				container: index.toString(),
 				dragData: item,
 				keyboard: true
-			}}
-			use:droppable={{
+			}))}
+			{@attach attachDroppable(() => ({
 				container: index.toString(),
 				callbacks: { onDrop: handleDrop }
-			}}
+			}))}
 			class="focus-visible:outline ..."
 		>
 			{item.title}

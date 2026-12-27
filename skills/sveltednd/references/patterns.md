@@ -25,8 +25,11 @@ function handleDrop(state: DragDropState<Item>) {
 ```svelte
 {#each items as item, index (item.id)}
 	<div
-		use:draggable={{ container: index.toString(), dragData: item }}
-		use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+		{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+		{@attach attachDroppable(() => ({
+			container: index.toString(),
+			callbacks: { onDrop: handleDrop }
+		}))}
 	>
 		{item.title}
 	</div>
@@ -59,9 +62,9 @@ function handleDrop(state: DragDropState<Card>) {
 
 ```svelte
 {#each columns as column}
-	<div use:droppable={{ container: column, callbacks: { onDrop: handleDrop } }}>
+	<div {@attach attachDroppable(() => ({ container: column, callbacks: { onDrop: handleDrop } }))}>
 		{#each cards.filter((c) => c.status === column) as card (card.id)}
-			<div use:draggable={{ container: column, dragData: card }}>
+			<div {@attach attachDraggable(() => ({ container: column, dragData: card }))}>
 				{card.title}
 			</div>
 		{/each}
@@ -90,19 +93,22 @@ function handleDrop(state: DragDropState<Profile>) {
 }
 ```
 
-Zone markup: outer `use:droppable={{ container: 'available' | 'selected', ... }}`, items `use:draggable` with the same container id as their list.
+Zone markup: outer `attachDroppable` with `container: 'available' | 'selected'`, items `attachDraggable` with the same container id as their list.
 
 ## 4. Drag handle + interactive children
 
 ```svelte
 <div
-	use:draggable={{
+	{@attach attachDraggable(() => ({
 		container: index.toString(),
 		dragData: item,
 		handle: '.drag-handle',
 		interactive: ['.menu-btn'] // extra beyond defaults if needed
-	}}
-	use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+	}))}
+	{@attach attachDroppable(() => ({
+		container: index.toString(),
+		callbacks: { onDrop: handleDrop }
+	}))}
 >
 	<button type="button" class="drag-handle" aria-label="Drag">⋮⋮</button>
 	<span>{item.title}</span>
@@ -134,16 +140,16 @@ const callbacks = {
 };
 ```
 
-Style invalid targets with your own class bound to `dndState.invalidDrop` while dragging over the zone.
+Style invalid targets with your own class bound to `dndState.invalidDrop` while dragging over the zone. Options can depend on it too, as long as you pass them to `attachDroppable` as a getter.
 
 ## 6. Horizontal list
 
 ```svelte
-use:droppable={{
+{@attach attachDroppable(() => ({
 	container: index.toString(),
 	direction: 'horizontal',
 	callbacks: { onDrop: handleDrop }
-}}
+}))}
 ```
 
 Same index math as vertical; only indicators change.
@@ -151,11 +157,11 @@ Same index math as vertical; only indicators change.
 ## 7. Grid sort
 
 ```svelte
-use:droppable={{
+{@attach attachDroppable(() => ({
 	container: index.toString(),
 	direction: 'grid',
 	callbacks: { onDrop: handleDrop }
-}}
+}))}
 ```
 
 Use the same reorder splice recipe; `dropPosition` still guides before/after relative to the nearest edge.
@@ -170,43 +176,43 @@ Use the same reorder splice recipe; `dropPosition` still guides before/after rel
 ```svelte
 <!-- Group shell -->
 <div
-	use:droppable={{
+	{@attach attachDroppable(() => ({
 		container: group.id,
 		containerGroup: 'group',
 		callbacks: { onDrop: handleGroupDrop }
-	}}
+	}))}
 >
 	<div
-		use:draggable={{
+		{@attach attachDraggable(() => ({
 			container: group.id,
 			containerGroup: 'group',
 			dragData: { kind: 'group', group }
-		}}
+		}))}
 	>
 		...
 	</div>
 	<!-- Items -->
 	<div
-		use:droppable={{
+		{@attach attachDroppable(() => ({
 			container: `list:${group.id}`,
 			containerGroup: 'item',
 			callbacks: { onDrop: handleItemDrop }
-		}}
+		}))}
 	>
 		{#each group.items as item (item.id)}
 			<div
-				use:droppable={{
+				{@attach attachDroppable(() => ({
 					container: `item:${group.id}:${item.id}`,
 					containerGroup: 'item',
 					callbacks: { onDrop: handleItemDrop }
-				}}
+				}))}
 			>
 				<div
-					use:draggable={{
+					{@attach attachDraggable(() => ({
 						container: `item:${group.id}:${item.id}`,
 						containerGroup: 'item',
 						dragData: { kind: 'item', item, groupId: group.id }
-					}}
+					}))}
 				>
 					{item.title}
 				</div>
@@ -219,16 +225,16 @@ Use the same reorder splice recipe; `dropPosition` still guides before/after rel
 ## 9. Custom classes
 
 ```svelte
-use:draggable={{
+{@attach attachDraggable(() => ({
 	container: 'list',
 	dragData: item,
 	attributes: { draggingClass: 'opacity-50 ring-2' }
-}}
-use:droppable={{
+}))}
+{@attach attachDroppable(() => ({
 	container: 'list',
 	attributes: { dragOverClass: 'bg-blue-50 outline' },
 	callbacks: { onDrop }
-}}
+}))}
 ```
 
 ## 10. Overlay / ghost UI from global state
@@ -249,4 +255,4 @@ use:droppable={{
 - Using array index as `{#each}` key while reordering
 - Expecting the library to persist order
 - Forgetting to clear `invalidDrop` on `onDragEnd`
-- Putting `use:draggable` on a component without prop spreading (use attachments instead)
+- Putting an attachment on a component that does not spread its props

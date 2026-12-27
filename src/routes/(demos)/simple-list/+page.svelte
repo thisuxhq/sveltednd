@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import SeoHead from '$lib/components/SeoHead.svelte';
@@ -75,11 +75,11 @@
 			<div class="border border-swiss-black dark:border-white/20">
 				{#each items as item, index (item.id)}
 					<div
-						use:draggable={{ container: index.toString(), dragData: item }}
-						use:droppable={{
+						{@attach attachDraggable(() => ({ container: index.toString(), dragData: item }))}
+						{@attach attachDroppable<Item>(() => ({
 							container: index.toString(),
 							callbacks: { onDrop: handleDrop }
-						}}
+						}))}
 						animate:flip={{ duration: 200 }}
 						in:fade={{ duration: 150 }}
 						out:fade={{ duration: 150 }}

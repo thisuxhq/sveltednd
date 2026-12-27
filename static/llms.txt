@@ -1,6 +1,6 @@
 # @thisux/sveltednd
 
-> @thisux/sveltednd is a lightweight, TypeScript-first drag and drop library for Svelte 5. It provides two Svelte actions (`draggable`, `droppable`) and a global reactive state object (`dndState`) built on Svelte 5 runes. The library uses a dual-API approach — HTML5 Drag-and-Drop for desktop and Pointer Events for touch/mobile — giving seamless cross-device support with no extra configuration.
+> @thisux/sveltednd is a lightweight, TypeScript-first drag and drop library for Svelte 5. It provides two attachment factories (`attachDraggable`, `attachDroppable`), the matching Svelte actions (`draggable`, `droppable`) and a global reactive state object (`dndState`) built on Svelte 5 runes. The library uses a dual-API approach — HTML5 Drag-and-Drop for desktop and Pointer Events for touch/mobile — giving seamless cross-device support with no extra configuration.
 
 Open source by [THISUX Private Limited](https://thisux.com), a design-led product studio. Created by [Sanju](https://sanju.sh).
 
@@ -31,18 +31,18 @@ Contact: hello@thisux.com
 
 From `@thisux/sveltednd`:
 
-- `draggable` — Svelte action. Attach to any element to make it draggable.
-- `droppable` — Svelte action. Attach to any element to make it a drop target.
-- `attachDraggable` / `attachDroppable` — Attachment factories for `{@attach}` (Svelte 5.29+).
+- `attachDraggable` — Attachment factory for `{@attach}` (Svelte 5.29+). Makes an element or component draggable.
+- `attachDroppable` — Attachment factory for `{@attach}` (Svelte 5.29+). Makes an element or component a drop target.
+- `draggable` / `droppable` — The same as Svelte actions, for Svelte below 5.29. Svelte 5.62+ shows a compiler warning on `use:`.
 - `dndState` — Global reactive state object. Tracks the active drag operation in real time.
 - `resetDndState` — Force-clear global drag state.
 
-## draggable Action
+## attachDraggable
 
-Makes any HTML element draggable. Uses HTML5 Drag API on desktop and Pointer Events on touch devices. Automatically sets `touch-action: none` and `user-select: none` inline for mobile compatibility.
+Makes any element draggable. Takes the same options as the `draggable` action. Uses HTML5 Drag API on desktop and Pointer Events on touch devices. Automatically sets `touch-action: none` and `user-select: none` inline for mobile compatibility.
 
 ```svelte
-<div use:draggable={{ container: 'my-list', dragData: item }}>
+<div {@attach attachDraggable(() => ({ container: 'my-list', dragData: item }))}>
   {item.title}
 </div>
 ```
@@ -67,8 +67,15 @@ All options from `DragDropOptions<T>` plus:
 
 ```svelte
 <div
-  use:draggable={{ container: index.toString(), dragData: item, keyboard: true }}
-  use:droppable={{ container: index.toString(), callbacks: { onDrop: handleDrop } }}
+  {@attach attachDraggable(() => ({
+    container: index.toString(),
+    dragData: item,
+    keyboard: true
+  }))}
+  {@attach attachDroppable(() => ({
+    container: index.toString(),
+    callbacks: { onDrop: handleDrop }
+  }))}
 >
   {item.title}
 </div>
@@ -80,7 +87,7 @@ Uses the same `onDrop` contract as pointer/HTML5. Assertive live region announce
 ### Handle Example
 
 ```svelte
-<div use:draggable={{ container: 'list', dragData: item, handle: '.grip' }}>
+<div {@attach attachDraggable(() => ({ container: 'list', dragData: item, handle: '.grip' }))}>
   <span class="grip">⠿</span>
   <span>{item.title}</span>
 </div>
@@ -90,21 +97,27 @@ Uses the same `onDrop` contract as pointer/HTML5. Assertive live region announce
 
 ```svelte
 <!-- Buttons and inputs inside this element will work normally and won't trigger drag -->
-<div use:draggable={{ container: 'list', dragData: item, interactive: ['.my-btn'] }}>
+<div
+  {@attach attachDraggable(() => ({
+    container: 'list',
+    dragData: item,
+    interactive: ['.my-btn']
+  }))}
+>
   <input type="text" />
   <button class="my-btn">Click me</button>
   <span>{item.title}</span>
 </div>
 ```
 
-## droppable Action
+## attachDroppable
 
-Makes any HTML element a drop target. Handles both HTML5 drag events and custom pointer events. Uses an enter counter internally to correctly handle nested child elements without spurious dragleave events.
+Makes any element a drop target. Takes the same options as the `droppable` action. Handles both HTML5 drag events and custom pointer events. Uses an enter counter internally to correctly handle nested child elements without spurious dragleave events.
 
 ```svelte
-<ul use:droppable={{ container: 'my-list', callbacks: { onDrop: handleDrop } }}>
+<ul {@attach attachDroppable(() => ({ container: 'my-list', callbacks: { onDrop: handleDrop } }))}>
   {#each items as item}
-    <li use:draggable={{ container: 'my-list', dragData: item }}>
+    <li {@attach attachDraggable(() => ({ container: 'my-list', dragData: item }))}>
       {item}
     </li>
   {/each}
@@ -178,14 +191,14 @@ Override the default CSS classes applied during drag:
 
 ```svelte
 <div
-  use:draggable={{
+  {@attach attachDraggable(() => ({
     container: 'list',
     dragData: item,
     attributes: {
       draggingClass: 'opacity-50 scale-95',  <!-- applied while dragging -->
       dragOverClass: 'border-blue-500 bg-blue-50'  <!-- applied to drop zones on hover -->
     }
-  }}
+  }))}
 >
 ```
 
@@ -230,7 +243,7 @@ import '$lib/styles/dnd.css';
 
 ```svelte
 <script lang="ts">
-  import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+  import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
   import '@thisux/sveltednd/dnd.css';
 
   let items = $state(['Apple', 'Banana', 'Cherry']);
@@ -248,8 +261,11 @@ import '$lib/styles/dnd.css';
 
 {#each items as item (item)}
   <div
-    use:draggable={{ container: item, dragData: item }}
-    use:droppable={{ container: item, callbacks: { onDrop: handleDrop } }}
+    {@attach attachDraggable(() => ({ container: item, dragData: item }))}
+    {@attach attachDroppable<string>(() => ({
+      container: item,
+      callbacks: { onDrop: handleDrop }
+    }))}
   >
     {item}
   </div>
@@ -260,7 +276,7 @@ import '$lib/styles/dnd.css';
 
 ```svelte
 <script lang="ts">
-  import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+  import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
   type Status = 'todo' | 'in-progress' | 'done';
   interface Task { id: string; title: string; status: Status; }
@@ -282,10 +298,15 @@ import '$lib/styles/dnd.css';
 </script>
 
 {#each columns as column}
-  <div use:droppable={{ container: column, callbacks: { onDrop: handleDrop } }}>
+  <div
+    {@attach attachDroppable<Task>(() => ({
+      container: column,
+      callbacks: { onDrop: handleDrop }
+    }))}
+  >
     <h2>{column}</h2>
     {#each tasks.filter(t => t.status === column) as task (task.id)}
-      <div use:draggable={{ container: column, dragData: task }}>
+      <div {@attach attachDraggable(() => ({ container: column, dragData: task }))}>
         {task.title}
       </div>
     {/each}
@@ -297,7 +318,7 @@ import '$lib/styles/dnd.css';
 
 ```svelte
 <script lang="ts">
-  import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+  import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
   let items = $state([{ id: '1', title: 'Item One' }, { id: '2', title: 'Item Two' }]);
 
@@ -308,8 +329,11 @@ import '$lib/styles/dnd.css';
 
 {#each items as item (item.id)}
   <div
-    use:draggable={{ container: 'list', dragData: item, handle: '.grip' }}
-    use:droppable={{ container: 'list', callbacks: { onDrop: handleDrop } }}
+    {@attach attachDraggable(() => ({ container: 'list', dragData: item, handle: '.grip' }))}
+    {@attach attachDroppable<typeof items[0]>(() => ({
+      container: 'list',
+      callbacks: { onDrop: handleDrop }
+    }))}
   >
     <span class="grip" style="cursor: grab">⠿</span>
     <span>{item.title}</span>
@@ -322,7 +346,7 @@ import '$lib/styles/dnd.css';
 
 ```svelte
 <script lang="ts">
-  import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
+  import { attachDraggable, attachDroppable, type DragDropState } from '@thisux/sveltednd';
 
   let cells = $state([1, 2, 3, 4, 5, 6]);
 
@@ -340,8 +364,12 @@ import '$lib/styles/dnd.css';
 <div style="display: grid; grid-template-columns: repeat(3, 1fr);">
   {#each cells as cell (cell)}
     <div
-      use:draggable={{ container: String(cell), dragData: cell }}
-      use:droppable={{ container: String(cell), direction: 'grid', callbacks: { onDrop: handleDrop } }}
+      {@attach attachDraggable(() => ({ container: String(cell), dragData: cell }))}
+      {@attach attachDroppable<number>(() => ({
+        container: String(cell),
+        direction: 'grid',
+        callbacks: { onDrop: handleDrop }
+      }))}
     >
       {cell}
     </div>
@@ -367,8 +395,7 @@ import '$lib/styles/dnd.css';
 
 ## Using with Components — attachments (Svelte 5.29+)
 
-Svelte actions only work on native HTML elements. For components, use first-class
-attachment factories: `attachDraggable` and `attachDroppable`.
+Attachments also work on components. Svelte actions only work on native HTML elements.
 
 ```svelte
 <script lang="ts">
@@ -402,9 +429,13 @@ The receiving component must spread props onto a root element:
 <div {...props}>{@render children?.()}</div>
 ```
 
-Prefer a getter `() => options` so reactive state is read on each attach evaluation.
-If you use `fromAction` yourself, the second argument must be a getter:
-`fromAction(draggable, () => options)` — not the raw options object.
+Prefer a getter `() => options` so reactive state is read fresh.
+
+With a getter, both attachments update in place when state read by it changes, also while a drag is
+running. Pass the options as a getter for this. A plain object that reads state makes Svelte run the
+whole `{@attach}` again, which ends the drag.
+
+Up to version 0.8.0, a getter re-attached too.
 
 Requires Svelte 5.29+. On older versions, wrap the component in a `<div>` with `use:`.
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { droppable, draggable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import SeoHead from '$lib/components/SeoHead.svelte';
@@ -107,12 +107,15 @@
 
 				<div
 					class="border border-swiss-gray p-6 dark:border-white/10"
-					use:droppable={{ container: 'available', callbacks: { onDrop: handleDrop } }}
+					{@attach attachDroppable<Profile>(() => ({
+						container: 'available',
+						callbacks: { onDrop: handleDrop }
+					}))}
 				>
 					<div class="grid grid-cols-3 gap-4">
 						{#each profiles as profile (profile.id)}
 							<div
-								use:draggable={{ container: 'available', dragData: profile }}
+								{@attach attachDraggable(() => ({ container: 'available', dragData: profile }))}
 								animate:flip={{ duration: 200 }}
 								in:fade={{ duration: 150 }}
 								out:fade={{ duration: 150 }}
@@ -146,12 +149,15 @@
 
 				<div
 					class="border border-swiss-gray p-6 dark:border-white/10"
-					use:droppable={{ container: 'selected', callbacks: { onDrop: handleDrop } }}
+					{@attach attachDroppable<Profile>(() => ({
+						container: 'selected',
+						callbacks: { onDrop: handleDrop }
+					}))}
 				>
 					<div class="space-y-4">
 						{#each selectedProfiles as profile (profile.id)}
 							<div
-								use:draggable={{ container: 'selected', dragData: profile }}
+								{@attach attachDraggable(() => ({ container: 'selected', dragData: profile }))}
 								animate:flip={{ duration: 200 }}
 								in:fade={{ duration: 150 }}
 								out:fade={{ duration: 150 }}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { draggable, droppable, type DragDropState } from '$lib/index.js';
+	import { attachDraggable, attachDroppable, type DragDropState } from '$lib/index.js';
 	import { flip } from 'svelte/animate';
 	import SeoHead from '$lib/components/SeoHead.svelte';
 
@@ -48,19 +48,19 @@
 			<div class="grid grid-cols-3 gap-4">
 				{#each cards as card, index (card.id)}
 					<div
-						use:droppable={{
+						{@attach attachDroppable<Card>(() => ({
 							container: index.toString(),
 							direction: 'grid',
 							callbacks: { onDrop: handleDrop }
-						}}
+						}))}
 						class="relative aspect-square border border-swiss-gray p-2 transition-all hover:border-swiss-black dark:border-white/20 dark:hover:border-white/50"
 						animate:flip={{ duration: 300 }}
 					>
 						<div
-							use:draggable={{
+							{@attach attachDraggable(() => ({
 								container: index.toString(),
 								dragData: card
-							}}
+							}))}
 							class={`svelte-dnd-touch-feedback h-full w-full cursor-move ${card.color} flex items-center justify-center text-4xl text-white transition-transform duration-200 hover:scale-95 active:scale-90`}
 						>
 							{card.icon}
