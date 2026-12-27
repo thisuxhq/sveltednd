@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { buildPageSeo, type PageSeoInput } from '$lib/seo.js';
 
-	let { title, description, path }: PageSeoInput = $props();
+	let { title, description, path, documentTitle }: PageSeoInput = $props();
 
-	const seo = $derived(buildPageSeo({ title, description, path }));
+	const seo = $derived(buildPageSeo({ title, description, path, documentTitle }));
 </script>
 
 <svelte:head>

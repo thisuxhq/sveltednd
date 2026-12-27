@@ -419,17 +419,17 @@ The library provides these default classes (all customizable):
 
 Explore the demo pages for complete working examples:
 
-- **[Kanban Board](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/+page.svelte)** — Full-featured board with multiple columns
-- **[Simple Sortable List](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/simple-list/+page.svelte)** — Basic reordering
-- **[Grid Sort](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/grid-sort/+page.svelte)** — 2D grid reordering
-- **[Horizontal Scroll](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/horizontal-scroll/+page.svelte)** — Horizontal lists
-- **[Nested Containers](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/nested/+page.svelte)** — Hierarchical drag and drop
-- **[Drag Handles](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/drag-handle/+page.svelte)** — Handle-based dragging
-- **[Custom Classes](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/custom-classes/+page.svelte)** — Custom styling
-- **[Interactive Elements](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/interactive-elements/+page.svelte)** — Forms inside draggable items
-- **[Conditional Check](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/conditional-check/+page.svelte)** — Validation before drop
-- **[Attachments](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/attach/+page.svelte)** — `{@attach}` on components
-- **[Keyboard](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/keyboard/+page.svelte)** — Space / arrows / Escape reordering
+- **[Kanban Board](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/+page.svelte)** — Full-featured board with multiple columns
+- **[Simple Sortable List](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/simple-list/+page.svelte)** — Basic reordering
+- **[Grid Sort](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/grid-sort/+page.svelte)** — 2D grid reordering
+- **[Horizontal Scroll](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/horizontal-scroll/+page.svelte)** — Horizontal lists
+- **[Nested Containers](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/nested/+page.svelte)** — Hierarchical drag and drop
+- **[Drag Handles](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/drag-handle/+page.svelte)** — Handle-based dragging
+- **[Custom Classes](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/custom-classes/+page.svelte)** — Custom styling
+- **[Interactive Elements](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/interactive-elements/+page.svelte)** — Forms inside draggable items
+- **[Conditional Check](https://github.com/thisuxhq/SvelteDnD/blob/main/src/routes/%28demos%29/conditional-check/+page.svelte)** — Validation before drop
+- **[Attachments](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/attach/+page.svelte)** — `{@attach}` on components
+- **[Keyboard](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/keyboard/+page.svelte)** — Space / arrows / Escape reordering
 
 ## Keyboard accessibility (opt-in)
 
@@ -486,7 +486,7 @@ Notes:
 - Cross-column Kanban keyboard navigation is planned as a follow-up (`navigation: 'containers'`).
 
 Live demo: [Keyboard](https://sveltednd.thisux.com/keyboard) ·
-[source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/keyboard/+page.svelte)
+[source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/keyboard/+page.svelte)
 
 ## Using with Components — `{@attach}` (Svelte 5.29+)
 
@@ -565,7 +565,7 @@ but always pass a **function** as the second argument:
 > On older versions, wrap the component in a `<div>` and use `use:draggable` / `use:droppable`.
 
 Live demo: [Attachments](https://sveltednd.thisux.com/attach) ·
-[source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/attach/+page.svelte)
+[source](https://github.com/thisuxhq/sveltednd/blob/main/src/routes/%28demos%29/attach/+page.svelte)
 
 ## Browser Support
 

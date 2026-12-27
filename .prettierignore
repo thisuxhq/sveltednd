@@ -9,3 +9,6 @@ CHANGELOG.md
 
 # Claude Code internal files
 .claude/
+
+# Shown and copied as-is on the /svelte-kanban page
+src/routes/svelte-kanban/Board.svelte
