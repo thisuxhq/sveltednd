@@ -81,8 +81,28 @@ export function draggable<T>(node: HTMLElement, options: DraggableOptions<T>) {
 	/**
 	 * CSS classes to apply while dragging.
 	 * Supports multiple classes separated by spaces.
+	 *
+	 * `update()` changes this array in place, because an active keyboard session
+	 * holds a reference to it.
 	 */
-	const draggingClass = (options.attributes?.draggingClass || DEFAULT_DRAGGING_CLASS).split(' ');
+	const draggingClass = getDraggingClass(options);
+
+	function getDraggingClass(currentOptions: DraggableOptions<T>) {
+		return (currentOptions.attributes?.draggingClass || DEFAULT_DRAGGING_CLASS).split(' ');
+	}
+
+	/** Applies a changed `draggingClass`, also while this node is being dragged. */
+	function syncDraggingClass() {
+		const next = getDraggingClass(options);
+		if (next.join(' ') === draggingClass.join(' ')) return;
+
+		const isDraggingNode = draggingClass.every((name) => node.classList.contains(name));
+		if (isDraggingNode) {
+			node.classList.remove(...draggingClass);
+			node.classList.add(...next);
+		}
+		draggingClass.splice(0, draggingClass.length, ...next);
+	}
 
 	/**
 	 * Tracks the actual element pressed during pointerdown.
@@ -498,6 +518,7 @@ export function draggable<T>(node: HTMLElement, options: DraggableOptions<T>) {
 		 */
 		update(newOptions: DraggableOptions<T>) {
 			options = newOptions;
+			syncDraggingClass();
 			node.draggable = !options.disabled;
 			node.style.touchAction = options.disabled ? '' : 'none';
 			node.style.userSelect = options.disabled ? '' : 'none';
