@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SeoHead from '$lib/components/SeoHead.svelte';
 	import { SITE } from '$lib/seo.js';
+	import AsciiEye from './AsciiEye.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import Guide from './Guide.svelte';
 	import LiveBoard from './LiveBoard.svelte';
@@ -122,10 +123,14 @@
 	</main>
 
 	<footer>
-		<div class="invite">
-			<h2>turn your brand into an unforgettable experience with thisux</h2>
-			<p>schedule a call & let's discuss how we can help turn your vision into reality.</p>
-			<a class="pill dark" href="https://www.thisux.com/call">book a call</a>
+		<div class="top">
+			<div class="invite">
+				<h2>turn your brand into an unforgettable experience with thisux</h2>
+				<p>schedule a call & let's discuss how we can help turn your vision into reality.</p>
+				<a class="pill dark" href="https://www.thisux.com/call">book a call</a>
+			</div>
+			<!-- Small screens have no room beside the text. -->
+			<div class="eye"><AsciiEye /></div>
 		</div>
 		<div class="legal">
 			<p>© {new Date().getFullYear()}, thisux private limited</p>
@@ -369,6 +374,10 @@
 		color: #5f5b57;
 	}
 
+	.eye {
+		display: none;
+	}
+
 	.invite {
 		display: grid;
 		gap: 16px;
@@ -512,6 +521,34 @@
 		.legal {
 			flex-direction: row;
 			justify-content: space-between;
+			/* Keeps the links clear of the docs chat button in the corner */
+			padding-right: 56px;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 48px;
+		}
+
+		.invite {
+			flex-shrink: 0;
+		}
+
+		.eye {
+			display: flex;
+			flex: 1;
+			justify-content: flex-end;
+			min-width: 0;
+		}
+	}
+
+	@media (min-width: 1280px) {
+		.eye {
+			padding-right: 64px;
 		}
 	}
 </style>
