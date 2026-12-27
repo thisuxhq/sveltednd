@@ -50,8 +50,9 @@ fine for list updates after a drop, but not while a drag is running. Use `fromAc
 	import { dndState, droppable } from '@thisux/sveltednd';
 </script>
 
+<!-- The type param is needed when callbacks take a typed DragDropState -->
 <div
-	{@attach fromAction(droppable, () => ({
+	{@attach fromAction(droppable<Item>, () => ({
 		container: 'target',
 		callbacks,
 		attributes: { dragOverClass: dndState.invalidDrop ? 'invalid' : 'valid' }

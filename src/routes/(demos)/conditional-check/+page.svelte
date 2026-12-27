@@ -126,7 +126,7 @@
 							? 'border-swiss-red bg-swiss-red/5'
 							: 'border-swiss-black bg-swiss-gray dark:border-white/20 dark:bg-white/10'
 						: 'border-swiss-gray dark:border-white/10'}"
-					{@attach fromAction(droppable, () => ({
+					{@attach fromAction(droppable<Fruit>, () => ({
 						container: 'target',
 						callbacks: dragDropCallbacks,
 						attributes: {
