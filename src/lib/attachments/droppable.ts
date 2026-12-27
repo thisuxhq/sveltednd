@@ -8,14 +8,16 @@
  */
 
 import type { Attachment } from 'svelte/attachments';
+import { attachAction } from './attach-action.svelte.js';
 import { droppable as droppableAction } from '$lib/actions/droppable.js';
 import type { DragDropOptions } from '$lib/types/index.js';
 
 /**
  * Creates a droppable [attachment](https://svelte.dev/docs/svelte/@attach).
  *
- * Pass options directly, or a **getter** so each attach evaluation reads fresh
- * options (recommended when callbacks close over state).
+ * Pass a **getter** when options depend on reactive state. Changes then update the
+ * running action, so they are safe during a drag. State read in a plain options
+ * object makes Svelte re-run the `{@attach ...}` expression, which re-attaches.
  *
  * @typeParam T - Payload type for dropped items
  *
@@ -43,13 +45,5 @@ import type { DragDropOptions } from '$lib/types/index.js';
 export function attachDroppable<T = unknown>(
 	options: DragDropOptions<T> | (() => DragDropOptions<T>)
 ): Attachment<HTMLElement> {
-	const getOptions: () => DragDropOptions<T> =
-		typeof options === 'function' ? (options as () => DragDropOptions<T>) : () => options;
-
-	return (element) => {
-		const action = droppableAction(element, getOptions());
-		return () => {
-			action.destroy?.();
-		};
-	};
+	return attachAction<DragDropOptions<T>>(droppableAction, options);
 }
