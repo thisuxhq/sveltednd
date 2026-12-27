@@ -25,6 +25,7 @@ Contact: hello@thisux.com
 - [Custom Classes](/custom-classes): Override default drag/drop CSS classes with your own
 - [Attachments](/attach): `{@attach attachDraggable}` / `attachDroppable` on components
 - [Keyboard](/keyboard): Opt-in Space / arrows / Escape reordering with live announcements
+- [Svelte Kanban Board](/svelte-kanban): Guide to building a kanban board, with a live board and one copyable file
 
 ## Core Exports
 

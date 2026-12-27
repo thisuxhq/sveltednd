@@ -38,7 +38,8 @@ export const DEMO_ROUTES = [
 	{ path: '/interactive-elements', title: 'Interactive elements' },
 	{ path: '/conditional-check', title: 'Conditional check' },
 	{ path: '/attach', title: 'Attachments' },
-	{ path: '/keyboard', title: 'Keyboard accessibility' }
+	{ path: '/keyboard', title: 'Keyboard accessibility' },
+	{ path: '/svelte-kanban', title: 'Svelte kanban board' }
 ] as const;
 
 const BRAND_SIGNATURE = `Open-source Svelte 5 DnD by ${ORG.name}.`;
@@ -50,6 +51,8 @@ export type PageSeoInput = {
 	description: string;
 	/** Path only, e.g. `/keyboard` or `/` */
 	path: string;
+	/** Full document title, for pages that should not use the derived one. */
+	documentTitle?: string;
 };
 
 export type PageSeo = {
@@ -71,9 +74,10 @@ export function buildPageSeo(input: PageSeoInput): PageSeo {
 	const path = input.path === '' ? '/' : input.path.startsWith('/') ? input.path : `/${input.path}`;
 	const isHome = path === '/';
 
-	const title = isHome
+	const derivedTitle = isHome
 		? `${SITE.name} · Modern drag and drop for Svelte 5`
 		: `${input.title} · ${SITE.shortName}`;
+	const title = input.documentTitle ?? derivedTitle;
 
 	const baseDescription = input.description.trim().replace(/\s+/g, ' ');
 	const description = baseDescription.includes(ORG.name)
